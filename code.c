@@ -24,9 +24,9 @@ int main(void)
               strlen("enseash % "));
 
         // lire la commande
-        n = read(STDIN_FILENO, command, BUFFER_SIZE - 1);
-
-        if (n <= 0)                               // gestion du Ctrl+D
+        n = read(STDIN_FILENO, command, BUFFER_SIZE - 1);    // nombre d'octets lus
+            // erreur : n = -1, ctrl+D : n = 0
+        if (n <= 0)   // gestion du Ctrl+D
         {
             write(STDOUT_FILENO, "vous quittez le Shell ENSEA\n", strlen("vous quittez le Shell ENSEA\n"));  // ⬅ Q3
             break;
@@ -50,13 +50,15 @@ int main(void)
             break;
         }
 
-        // Create a child process
-        pid = fork();
+        // copie du Shell
+        pid = fork();   // crée une copie du shell, execlp agit sur la copie
+                        // le shell original continue de tourner grâce à wait()
 
         if (pid == 0)
         {
-            execlp(command, command, NULL);
-
+            execlp(command, command, NULL);    
+            //transforme le contenu du Shell (texte) en son programme
+            
             write(STDERR_FILENO, "Command not found\n",
                   strlen("Command not found\n"));
 
