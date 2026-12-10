@@ -12,24 +12,24 @@ int main(void)
     int status;
     pid_t pid;
 
+    //Afficher le texte
     write(STDOUT_FILENO, "Bienvenue dans le Shell ENSEA.\n",
           strlen("Bienvenue dans le Shell ENSEA.\n"));
-
     write(STDOUT_FILENO, "Pour quitter, tapez 'exit'.\n",
           strlen("Pour quitter, tapez 'exit'.\n"));
 
     while (1)
     {
-        // Display the prompt
         write(STDOUT_FILENO, "enseash % ",
               strlen("enseash % "));
 
-        // Read the command
+        // lire la commande
         n = read(STDIN_FILENO, command, BUFFER_SIZE - 1);
 
-        if (n <= 0)
+        if (n <= 0)                               // gestion du Ctrl+D
         {
-            return 0;
+            write(STDOUT_FILENO, "vous quittez le Shell ENSEA\n", strlen("vous quittez le Shell ENSEA\n"));  // ⬅ Q3
+            break;
         }
 
         // Remove the newline
@@ -41,11 +41,13 @@ int main(void)
         {
             command[n] = '\0';
         }
+        // read() récupère aussi le '\n' de la touche Entrée donc on le remplace par '\0', 
+        // qui est le repère de strcmp pour savoir où s'arrêter
 
-        // Ignore empty commands
-        if (command[0] == '\0')
+        if (strcmp(command, "exit") == 0)         // détection de la commande exit
         {
-            continue;
+            write(STDOUT_FILENO, "vous quittez le Shell ENSEA\n", strlen("vous quittez le Shell ENSEA\n"));  // ⬅ Q3
+            break;
         }
 
         // Create a child process
@@ -55,8 +57,8 @@ int main(void)
         {
             execlp(command, command, NULL);
 
-            write(STDERR_FILENO, "Execution error\n",
-                  strlen("Execution error\n"));
+            write(STDERR_FILENO, "Command not found\n",
+                  strlen("Command not found\n"));
 
             _exit(1);
         }
