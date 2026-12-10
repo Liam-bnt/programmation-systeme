@@ -46,3 +46,13 @@ Le message d’accueil reste en dehors de cette boucle afin de n’être affich�
 Le système fonctionne bien et correspond au principe du REPL (Read–Eval–Print Loop).
 
 Question 3:
+
+Pour exécuter plusieurs commandes successivement et gérer la sortie, nous intégrons la lecture et l'exécution dans une boucle infinie while (1). 
+Le message d'accueil reste en dehors de cette boucle afin de n'être affiché qu'une seule fois, et le prompt enseash % est déplacé à l'intérieur de la boucle pour être réaffiché après chaque commande.
+La saisie se fait toujours avec read() qui renvoie le nombre d'octets lus dans n. Lorsque l'utilisateur appuie sur <ctrl>+d, le terminal envoie un EOF : read() renvoie alors 0. Nous testons donc if (n <= 0) (0 pour le Ctrl+D, -1 pour une erreur) : on affiche "vous quittez le Shell ENSEA" avec write() puis on quitte la boucle avec break.
+Après avoir retiré le \n final (if (command[n - 1] == '\n') command[n - 1] = '\0';), nous comparons la commande saisie avec strcmp(command, "exit") == 0. En cas d'égalité, on affiche de nouveau "vous quittez le Shell ENSEA" puis break.
+Le break interrompt la boucle while, le programme atteint alors return 0; et le processus shell se termine : on retombe sur le prompt $.
+L'exécution de la commande elle-même (fork(), execlp(), wait()) reste identique à la question 2.
+Une fois le programme réalisé, nous le compilons à l'aide de la commande suivante :
+gcc -x c code.c -o enseash
+Après exécution, nous constatons qu'en tapant exit ou en appuyant sur <ctrl>+d, le shell affiche bien "vous quittez le Shell ENSEA" puis se termine.
