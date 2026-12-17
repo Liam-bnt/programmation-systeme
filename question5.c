@@ -13,14 +13,14 @@
 int main(void)
 {
     //Description des variables
-    char command[BUFFER_SIZE];             //stocke les commandes
-    char prompt[PROMPT_SIZE] = "enseash % "; // stocke le prompt
-    ssize_t n;                            // taille des caractère lu
-    int status;                           // status du processus fils
-    pid_t pid;                            // Identification du processus
+    char command[BUFFER_SIZE];                 //stocke les commandes
+    char prompt[PROMPT_SIZE] = "enseash % ";   // stocke le prompt
+    ssize_t n;                                 // taille des caractère lu
+    int status;                                // status du processus fils
+    pid_t pid;                                 // Identification du processus
 
-    struct timespec start, end;            // Q5 : temps de début et de fin
-    double duration;                      // Q5 : durée d'exécution en ms
+    struct timespec start, end;                // Q5 : temps de début et de fin
+    double duration;                           // Q5 : durée d'exécution en ms
 
     //Affichage du message de bienvenue
     write(STDOUT_FILENO, "Bienvenue dans le Shell ENSEA.\n",
@@ -105,18 +105,14 @@ int main(void)
                 if (WIFEXITED(status))
                 {
                     // Ajout du code de retour et du temps d'exécution dans le prompt (Q5)
-                    snprintf(prompt, PROMPT_SIZE,
-                             "enseash [exit:%d|%.0fms] %% ",
-                             WEXITSTATUS(status), duration);
+                    snprintf(prompt, PROMPT_SIZE,"enseash [exit:%d|%.0fms] %% ", WEXITSTATUS(status), duration);
                 }
 
                 // Vérification si le processus fils a été arrêté par un signal
                 else if (WIFSIGNALED(status))
                 {
                     // Ajout du numéro du signal et du temps d'exécution dans le prompt (Q5)
-                    snprintf(prompt, PROMPT_SIZE,
-                             "enseash [sign:%d|%.0fms] %% ",
-                             WTERMSIG(status), duration);
+                    snprintf(prompt, PROMPT_SIZE,"enseash [sign:%d|%.0fms] %% ", WTERMSIG(status), duration);
                 }
             }
         }
