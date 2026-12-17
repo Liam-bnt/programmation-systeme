@@ -20,8 +20,6 @@ static int split_command(char *line, char *argv[MAX_ARGS])
 {
 int argc = 0;
 char *token = strtok(line, " ");
-text
-Copy
 
 while (token != NULL && argc < MAX_ARGS - 1)
 {
@@ -46,8 +44,6 @@ ssize_t n;
 int status;
 pid_t pid;
 int argc;
-text
-Copy
 
 struct timespec start, end;
 double duration;
