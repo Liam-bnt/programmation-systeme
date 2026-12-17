@@ -56,3 +56,19 @@ L'exécution de la commande elle-même (fork(), execlp(), wait()) reste identiqu
 Une fois le programme réalisé, nous le compilons à l'aide de la commande suivante :
 gcc -x c code.c -o enseash
 Après exécution, nous constatons qu'en tapant exit ou en appuyant sur <ctrl>+d, le shell affiche bien "vous quittez le Shell ENSEA" puis se termine.
+
+Question 4
+On cherche maintenant à afficher le code de retour où le signal de terminaison de la commande précédente dans le prompt.
+Pour cela, nous exploitons la variable status, renseignée lors de l'appel à la fonction wait(status).
+Les macros WIFEXITED et WEXITSTATUS permettent respectivement de vérifier si le processus fils s'est terminé normalement et de récupérer son code de retour.
+Dans le cas d'une interruption par un signal, on utilise les macros WIFSIGNALED et WTERMSIG afin d'identifier le signal responsable de la terminaison.
+Enfin, nous utilisons la fonction snprintf() pour modifier le contenu du prompt, avant de l'afficher grace à la fonction write() lors de l'itération suivante.
+
+5
+On cherche ensuite à mesurer le temps d'exécution d'une commande afin de l'afficher dans le prompt.
+Pour cela, on utilise la fonction clock_gettime() associée à l'horloge CLOCK_MONOTONIC. Une première mesure est effectuée avant la création du processus fils avec fork(), puis une seconde après sa terminaison avec wait().
+La différence entre ces deux mesures permet de déterminer la durée d'exécution. Celle-ci est ensuite convertie en millisecondes.
+Enfin, on modifie le prompt à l'aide de la fonction snprintf() afin d'afficher simultanément le code de retour ou le signal de terminaison ainsi que le temps d'exécution de la commande précédente.
+
+
+
