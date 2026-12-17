@@ -6,23 +6,29 @@
 #include <time.h>
 #define BUFFER_SIZE 1024
 #define PROMPT_SIZE 64
-#define MAX_ARGS 64
+#define MAX_ARGS 64                          // Q6 : nombre maximal d'arguments
 #define MS_PER_SEC 1000.0
 #define NS_PER_MS 1000000.0
-// Decoupe la ligne en mots separes par des espaces
-// Remplit argv et renvoie le nombre d'arguments
+
+// Q6 : decoupe la ligne tapee en mots separes par des espaces.
+// Exemple : "ls -l /tmp" donne argv[0]="ls", argv[1]="-l", argv[2]="/tmp".
+// strtok modifie la chaine sur place : chaque espace devient un '\0',
+// ce qui cree les mots dans le meme buffer. Le tableau doit se
+// terminer par NULL : convention exigee par exec.
+// Renvoie le nombre de mots trouves (0 si la ligne etait vide).
+
 static int split_command(char *line, char *argv[MAX_ARGS])
 {
 int argc = 0;
-char *token = strtok(line, " ");
+char *token = strtok(line, " ");    // Q6 : premier mot
 
 while (token != NULL && argc < MAX_ARGS - 1)
 {
-    argv[argc] = token;
+    argv[argc] = token;            // Q6 : on range le mot courant
     argc++;
-    token = strtok(NULL, " ");
+    token = strtok(NULL, " ");     // Q6 : mot suivant
 }
-argv[argc] = NULL;
+argv[argc] = NULL;                  // Q6 : marqueur de fin obligatoire
 
 return argc;
 
@@ -33,81 +39,86 @@ return argc;
 int main(void)
 {
 char command[BUFFER_SIZE];
-char *argv[MAX_ARGS];
+char *argv[MAX_ARGS];              // Q6 : tableau des mots de la ligne
 char prompt[PROMPT_SIZE] = "enseash % ";
 ssize_t n;
 int status;
 pid_t pid;
-int argc;
-struct timespec start, end;
+int argc;                          // Q6 : nombre d'arguments
+
+struct timespec start, end; 
 double duration;
 
-// Afficher le texte d'accueil
+// Display welcome messages
 write(STDOUT_FILENO, "Bienvenue dans le Shell ENSEA.\n",
       strlen("Bienvenue dans le Shell ENSEA.\n"));
+
 write(STDOUT_FILENO, "Pour quitter, tapez 'exit'.\n",
       strlen("Pour quitter, tapez 'exit'.\n"));
 
 while (1)
 {
-    // Afficher le prompt
     write(STDOUT_FILENO, prompt, strlen(prompt));
 
-    // Lire la commande
     n = read(STDIN_FILENO, command, BUFFER_SIZE - 1);
-    if (n <= 0)   // n = 0 : ctrl+d, n = -1 : erreur
+
+    if (n <= 0)
     {
-        write(STDOUT_FILENO, "Bye bye...\n", strlen("Bye bye...\n"));
+        write(STDOUT_FILENO, "vous quittez le Shell ENSEA\n",
+              strlen("vous quittez le Shell ENSEA\n"));
         break;
     }
 
-    // Remplacer le '\n' final par '\0'
+    // Remove the newline
     if (command[n - 1] == '\n')
         command[n - 1] = '\0';
     else
         command[n] = '\0';
 
-    // Detecter la commande exit
     if (strcmp(command, "exit") == 0)
     {
-        write(STDOUT_FILENO, "Bye bye...\n", strlen("Bye bye...\n"));
+        write(STDOUT_FILENO, "vous quittez le Shell ENSEA\n",
+              strlen("vous quittez le Shell ENSEA\n"));
         break;
     }
 
-    // Decouper la ligne en arguments
+    // Q6 : decouper la ligne en mots avant l'execution.
+    // Sans cela, execlp chercherait un programme nomme "ls -l",
+    // qui n'existe pas : le decoupage est le but de la question 6.
     argc = split_command(command, argv);
-    if (argc == 0)   // ligne vide
+    if (argc == 0)   // Q6 : ligne vide, on reaffiche juste le prompt
     {
         continue;
     }
 
-    // Demarrer la mesure du temps
+    // Start time measurement Q5
     clock_gettime(CLOCK_MONOTONIC, &start);
-
-    // Creer le processus fils
     pid = fork();
 
     if (pid == 0)
     {
-        // Le fils execute la commande avec ses arguments
+        // Q6 : execvp remplace execlp. execlp prenait les arguments
+        // un par un (impossible ici : on ne connait pas leur nombre
+        // a l'avance), execvp prend le tableau argv[0..argc-1] suivi
+        // de NULL. Comme execlp, il ne revient jamais s'il reussit.
         execvp(argv[0], argv);
 
-        // Atteint seulement si execvp a echoue
         write(STDERR_FILENO, "Command not found\n",
               strlen("Command not found\n"));
+
         _exit(1);
     }
     else if (pid > 0)
     {
-        // Le pere attend la fin du fils
         if (wait(&status) > 0)
         {
-            // Fin de la mesure du temps
+            // End time measurement (Q5)
             clock_gettime(CLOCK_MONOTONIC, &end);
+
+            // Calculate execution time in ms (Q5)
             duration = (end.tv_sec - start.tv_sec) * MS_PER_SEC
                      + (end.tv_nsec - start.tv_nsec) / NS_PER_MS;
 
-            // Mettre a jour le prompt avec le code de retour
             if (WIFEXITED(status))
             {
                 snprintf(prompt, PROMPT_SIZE,
@@ -124,7 +135,8 @@ while (1)
     }
     else
     {
-        write(STDERR_FILENO, "Fork error\n", strlen("Fork error\n"));
+        write(STDERR_FILENO, "Fork error\n",
+              strlen("Fork error\n"));
     }
 }
 
