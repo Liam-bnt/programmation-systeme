@@ -53,6 +53,7 @@ int main(void)
             command[n] = '\0';
         }
 
+<<<<<<< HEAD
         // Détection de la commande exit
         if (strcmp(command, "exit") == 0)
         {
@@ -61,6 +62,11 @@ int main(void)
                   strlen("vous quittez le Shell ENSEA\n"));
 
             // Sortie de la boucle infinie
+=======
+        {        if (strcmp(command, "exit") == 0)         // détection de la commande exit
+
+            write(STDOUT_FILENO, "vous quittez le Shell ENSEA\n", strlen("vous quittez le Shell ENSEA\n"));  // ⬅ Q3
+>>>>>>> 94b7524 (Question 7)
             break;
         }
 
