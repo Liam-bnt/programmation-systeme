@@ -34,6 +34,8 @@ return argc;
 
 
 
+    
+
 
 }
 int main(void)
@@ -91,7 +93,7 @@ while (1)
         continue;
     }
 
-    // Start time measurement Q5
+    // Début mesure de temps
     clock_gettime(CLOCK_MONOTONIC, &start);
     pid = fork();
 
@@ -112,10 +114,10 @@ while (1)
     {
         if (wait(&status) > 0)
         {
-            // End time measurement (Q5)
+            // End time measurement
             clock_gettime(CLOCK_MONOTONIC, &end);
 
-            // Calculate execution time in ms (Q5)
+            // Calculate execution time in ms 
             duration = (end.tv_sec - start.tv_sec) * MS_PER_SEC
                      + (end.tv_nsec - start.tv_nsec) / NS_PER_MS;
 
