@@ -63,7 +63,7 @@ Pour cela, nous exploitons la variable status, renseignée lors de l'appel à la
 Les macros WIFEXITED et WEXITSTATUS permettent respectivement de vérifier si le processus fils s'est terminé normalement et de récupérer son code de retour.
 Dans le cas d'une interruption par un signal, on utilise les macros WIFSIGNALED et WTERMSIG afin d'identifier le signal responsable de la terminaison.
 Enfin, nous utilisons la fonction snprintf() pour modifier le contenu du prompt, avant de l'afficher grace à la fonction write() lors de l'itération suivante.
-
+ 
 Question 5:
 On cherche ensuite à mesurer le temps d'exécution d'une commande afin de l'afficher dans le prompt.
 Pour cela, on utilise la fonction clock_gettime() associée à l'horloge CLOCK_MONOTONIC. Une première mesure est effectuée avant la création du processus fils avec fork(), puis une seconde après sa terminaison avec wait().
