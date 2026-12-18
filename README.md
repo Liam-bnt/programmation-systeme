@@ -70,5 +70,19 @@ Pour cela, on utilise la fonction clock_gettime() associée à l'horloge CLOCK_M
 La différence entre ces deux mesures permet de déterminer la durée d'exécution. Celle-ci est ensuite convertie en millisecondes.
 Enfin, on modifie le prompt à l'aide de la fonction snprintf() afin d'afficher simultanément le code de retour ou le signal de terminaison ainsi que le temps d'exécution de la commande précédente.
 
+Question 6 :
+Jusqu’à présent, notre Shell permettait uniquement d’exécuter des commandes simples, sans arguments. Par exemple, lorsque nous saisissions la commande ls -l, le Shell cherchait un programme portant le nom complet « ls -l », ce qui provoquait une erreur.
+Pour résoudre ce problème, nous avons créé une fonction split_command() permettant de découper la commande saisie en plusieurs mots à l’aide de la fonction strtok(). Chaque mot est ensuite stocké dans un tableau argv, tandis que la variable argc permet de connaître le nombre de mots récupérés. Nous ajoutons également la valeur NULL à la fin du tableau pour indiquer la fin des arguments.
+Nous avons ensuite remplacé la fonction execlp() par execvp(), qui permet de transmettre directement un tableau d’arguments sans avoir besoin de connaître leur nombre à l’avance.
+Enfin, nous avons ajouté une condition permettant d’ignorer les commandes vides. Notre Shell est désormais capable d’exécuter des commandes comportant plusieurs arguments, comme ls -l ou echo Bonjour.
+
+Question 7 : 
+L’objectif de cette question est d’ajouter la gestion des redirections d’entrée et de sortie à notre Shell. Cela permet de lire des données depuis un fichier ou d’enregistrer le résultat d’une commande dans un fichier plutôt que de l’afficher dans le terminal.
+Pour cela, nous avons ajouté la bibliothèque <fcntl.h>. Dans le processus fils, nous parcourons le tableau argv afin de détecter les symboles de redirection < et >.
+Dans le cas d’une redirection d’entrée, nous ouvrons le fichier en lecture seule grâce à la fonction open(). Nous utilisons ensuite dup2() pour remplacer l’entrée standard par le fichier ouvert. Le programme récupère ainsi ses données depuis le fichier plutôt que depuis le clavier.
+Dans le cas d’une redirection de sortie, nous ouvrons le fichier en écriture seule. Si celui-ci n’existe pas, il est créé. Dans le cas contraire, son ancien contenu est effacé. Nous utilisons également dup2() pour rediriger la sortie standard vers ce fichier.
+Une fois la redirection effectuée, nous retirons le symbole de redirection et le nom du fichier du tableau argv, car ils ne doivent pas être transmis à la fonction execvp().
+Il est important d’effectuer ces modifications uniquement dans le processus fils afin de ne pas modifier les entrées et les sorties du Shell principal.
+Notre Shell permet désormais de gérer les redirections d’entrée et de sortie. Certaines améliorations restent cependant possibles, notamment la gestion des redirections sans nom de fichier ou sans espace autour des symboles.
 
 
